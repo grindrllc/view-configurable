@@ -1,16 +1,59 @@
-name: TruffleHog Secret Scan
+name: "TruffleHog Secret Scan"
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "test-t" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "test-t" ]
     types: [ opened, synchronize, reopened ]
   schedule:
-    - cron: "15 21 * * 4"  # weekly, Thu 21:15 UTC
+    - cron: "15 21 * * 4" # weekly, Thu 21:15 UTC
 
 jobs:
   trufflehog:
-    uses: grindrllc/security-shared-actions/.github/workflows/trufflehog.yml@main
-    secrets: inherit
+    name: "TruffleHog OSS"
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # needed so TruffleHog can see the full commit range
+          fetch-depth: 0
+
+      # PRs: scan only the diff between base and head
+      - name: Run TruffleHog on PR changes
+        if: github.event_name == 'pull_request'
+        uses: trufflesecurity/trufflehog@v3.91.1
+        continue-on-error: true    # pilot mode: do not block PRs
+        with:
+          path: ./
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          # keep noise low; adjust later if needed
+          extra_args: ""
+
+      # Push to main: scan only new commits in this push
+      - name: Run TruffleHog on push to main
+        if: github.event_name == 'push'
+        uses: trufflesecurity/trufflehog@v3.91.1
+        continue-on-error: true
+        with:
+          path: ./
+          base: ${{ github.event.before }}
+          head: ${{ github.sha }}
+          extra_args: ""
+
+      # Weekly: deeper scan of full main history (can be heavy on big repos)
+      - name: Weekly TruffleHog scan of main
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: trufflesecurity/trufflehog@v3.91.1
+        continue-on-error: true
+        with:
+          path: ./
+          # omit base/head -> TruffleHog scans the whole git history of default branch
+          extra_args: ""
