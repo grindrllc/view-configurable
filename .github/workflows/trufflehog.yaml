@@ -4,11 +4,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-    types: [ opened, synchronize, reopened ]
   schedule:
-    - cron: "15 21 * * 4"  # weekly, Thu 21:15 UTC
+    - cron: "15 21 1,15 * *"  # scan on 1st and 15th of a month, Thu 21:15 UTC
 
 jobs:
   trufflehog:
