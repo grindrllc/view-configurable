@@ -6,7 +6,9 @@ struct TitleDescriptionView: View {
     private var viewConfig = ViewConfiguration()
     
     private struct ViewConfiguration {
+        /// The color to apply to the title text.
         var titleColor: Color = .primary
+        /// The color to apply to the description text.
         var descriptionColor: Color = .secondary
     }
     

@@ -60,6 +60,7 @@ public struct GrindrButton: View {
   private var viewConfig = ViewConfiguration()
 
   struct ViewConfiguration {
+    /// The color of the button title text.
     var titleColor: Color = .black
     var backgroundColor: Color = .yellow
     var font: Font = .body
@@ -91,6 +92,8 @@ GrindrButton(title: "Tap Me", onAction: {})
 ```
 
 🎉 You get SwiftUI-style customizability **without** inflating your initializer.
+
+**Tip:** Doc-C comments from your `ViewConfiguration` properties are automatically preserved on the generated methods, so your custom views get full Xcode Quick Help documentation just like native SwiftUI components.
 
 ---
 
